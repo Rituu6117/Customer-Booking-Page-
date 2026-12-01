@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+
 @layer base {
   :root {
     --bg-dashboard: #080D1E;
@@ -58,4 +59,51 @@
   border-color: #F59E0B;
   outline: none;
   box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+}
+/* Background Video Styling */
+
+body {
+  background-color: transparent;
+}
+
+#root {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+.bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.video-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 13, 30, 0.65);
+  z-index: -1;
+  pointer-events: none;
+}
+/* Mobile Responsive Background Video */
+
+@media (max-width: 768px) {
+  .bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  .video-overlay {
+    background: rgba(8, 13, 30, 0.60);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
 }

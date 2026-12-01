@@ -1,7 +1,8 @@
+
 import React, { useState } from 'react';
-import { 
-  User, Phone, Mail, Bike, Calendar, Clock, MapPin, 
-  FileText, Camera, Navigation, CheckCircle2, AlertCircle, 
+import {
+  User, Phone, Mail, Bike, Calendar, Clock, MapPin,
+  FileText, Camera, Navigation, CheckCircle2, AlertCircle,
   Wrench, Truck, Send, Loader2, Compass, ExternalLink, Sparkles
 } from 'lucide-react';
 import { Booking, GPSLocation } from '../types';
@@ -22,24 +23,26 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
   const [bikeModel, setBikeModel] = useState('Classic 350');
   const [serviceType, setServiceType] = useState('General Periodic Service');
   const [pickupRequired, setPickupRequired] = useState(true);
+
   const [preferredDate, setPreferredDate] = useState(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     return tomorrow.toISOString().split('T')[0];
   });
+
   const [preferredTime, setPreferredTime] = useState('10:00 AM - 12:00 PM');
   const [address, setAddress] = useState('');
   const [problemDescription, setProblemDescription] = useState('');
   const [bikePhotoUrl, setBikePhotoUrl] = useState<string | undefined>(undefined);
   const [location, setLocation] = useState<GPSLocation | undefined>(undefined);
 
-  // UI state
+  // UI State
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Handle Brand selection change & update suggested model
+  // Handle Brand Selection
   const handleBrandChange = (brand: string) => {
     setBikeBrand(brand);
     const models = BIKE_MODELS_BY_BRAND[brand] || BIKE_MODELS_BY_BRAND['Other / Custom'];
@@ -49,25 +52,30 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
   // Handle Image Upload
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
         alert('File size exceeds 5MB limit. Please upload a smaller image.');
         return;
       }
+
       const reader = new FileReader();
+
       reader.onloadend = () => {
         setBikePhotoUrl(reader.result as string);
       };
+
       reader.readAsDataURL(file);
     }
   };
 
-  // Handle GPS Location Fetching
+  // Handle GPS Location
   const handleFetchGPS = async () => {
     setIsLocating(true);
     setLocationError(null);
 
     const result = await getCurrentGPSLocation();
+
     setIsLocating(false);
 
     if (result.success && result.location) {
@@ -77,13 +85,16 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
     }
   };
 
-  // Validation Check
+  // Validation
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!customerName.trim()) newErrors.customerName = 'Customer name is required';
-    
+    if (!customerName.trim()) {
+      newErrors.customerName = 'Customer name is required';
+    }
+
     const phoneClean = mobileNumber.replace(/[^0-9]/g, '');
+
     if (!phoneClean || phoneClean.length < 10) {
       newErrors.mobileNumber = 'Valid 10-digit mobile number is required';
     }
@@ -97,7 +108,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
     if (!serviceType.trim()) newErrors.serviceType = 'Please select service type';
     if (!preferredDate) newErrors.preferredDate = 'Preferred service date is required';
     if (!preferredTime) newErrors.preferredTime = 'Preferred time slot is required';
-    
+
     if (pickupRequired && !address.trim()) {
       newErrors.address = 'Pickup address is required when pickup option is selected';
     } else if (!address.trim()) {
@@ -108,11 +119,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
     return Object.keys(newErrors).length === 0;
   };
 
-  // Form Submit Handler
+  // Form Submit
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!validateForm()) {
-      // Scroll to top of form smoothly
       window.scrollTo({ top: 200, behavior: 'smooth' });
       return;
     }
@@ -136,117 +147,138 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
         bikePhotoUrl,
         location,
       });
+
       setIsSubmitting(false);
     }, 400);
   };
 
-  const availableModels = BIKE_MODELS_BY_BRAND[bikeBrand] || BIKE_MODELS_BY_BRAND['Other / Custom'];
+  const availableModels =
+    BIKE_MODELS_BY_BRAND[bikeBrand] || BIKE_MODELS_BY_BRAND['Other / Custom'];
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
-      
-      {/* Page Title & Visual Banner */}
+
+      {/* Page Title */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#F59E0B] text-xs font-semibold uppercase tracking-wider mb-3">
-          <Wrench className="w-3.5 h-3.5" /> Direct Service Booking
+          <Wrench className="w-3.5 h-3.5" />
+          Direct Service Booking
         </div>
+
         <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
           Book Bike Service <span className="text-[#F59E0B]">Online</span>
         </h1>
+
         <p className="mt-2 text-[#94A3B8] text-sm sm:text-base max-w-2xl mx-auto">
           Schedule doorstep pickup or workshop appointment. Fast turnarounds, original spare parts & real-time WhatsApp updates.
         </p>
       </div>
 
-      {/* Main Booking Card */}
-      <form 
+      {/* Main Transparent Booking Card */}
+      <form
         onSubmit={handleSubmit}
-        className="bg-[#141E35] border border-[#283548] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-8"
+        className="bg-[#141E35]/30 backdrop-blur-[3px] border border-white/20 rounded-2xl p-4 sm:p-8 shadow-2xl space-y-8"
       >
-        
+
         {/* Section 1: Customer Details */}
         <div>
-          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-[#283548]">
-            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/10 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
+          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-white/20">
+            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/15 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
               1
             </div>
+
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <User className="w-5 h-5 text-[#F59E0B]" /> Customer Details
+              <User className="w-5 h-5 text-[#F59E0B]" />
+              Customer Details
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            
+
             {/* Customer Name */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
                 Customer Name <span className="text-[#F59E0B]">*</span>
               </label>
+
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#64748B]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#94A3B8]">
                   <User className="w-4 h-4" />
                 </div>
+
                 <input
                   id="field-customer-name"
                   type="text"
                   placeholder="e.g. Aarav Deshmukh"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className={`w-full pl-10 pr-4 py-2.5 bg-[#1A243A] border ${
-                    errors.customerName ? 'border-[#EF4444] focus:ring-[#EF4444]' : 'border-[#283548] focus:border-[#F59E0B]'
-                  } rounded-xl text-white placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
+                  className={`w-full pl-10 pr-4 py-2.5 bg-[#10192E]/75 border ${
+                    errors.customerName
+                      ? 'border-[#EF4444] focus:ring-[#EF4444]'
+                      : 'border-white/20 focus:border-[#F59E0B]'
+                  } rounded-xl text-white placeholder-[#94A3B8] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
                 />
               </div>
+
               {errors.customerName && (
                 <p className="mt-1 text-xs text-[#EF4444] flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.customerName}
+                  <AlertCircle className="w-3 h-3" />
+                  {errors.customerName}
                 </p>
               )}
             </div>
 
             {/* Mobile Number */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
                 Mobile Number (WhatsApp) <span className="text-[#F59E0B]">*</span>
               </label>
+
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#64748B]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#94A3B8]">
                   <Phone className="w-4 h-4" />
                 </div>
+
                 <input
                   id="field-mobile-number"
                   type="tel"
                   placeholder="+91 98765 43210"
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
-                  className={`w-full pl-10 pr-4 py-2.5 bg-[#1A243A] border ${
-                    errors.mobileNumber ? 'border-[#EF4444] focus:ring-[#EF4444]' : 'border-[#283548] focus:border-[#F59E0B]'
-                  } rounded-xl text-white placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
+                  className={`w-full pl-10 pr-4 py-2.5 bg-[#10192E]/75 border ${
+                    errors.mobileNumber
+                      ? 'border-[#EF4444] focus:ring-[#EF4444]'
+                      : 'border-white/20 focus:border-[#F59E0B]'
+                  } rounded-xl text-white placeholder-[#94A3B8] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
                 />
               </div>
+
               {errors.mobileNumber && (
                 <p className="mt-1 text-xs text-[#EF4444] flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.mobileNumber}
+                  <AlertCircle className="w-3 h-3" />
+                  {errors.mobileNumber}
                 </p>
               )}
             </div>
 
-            {/* Email Address */}
+            {/* Email */}
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                Email Address <span className="text-[#64748B] font-normal">(Optional for booking receipts)</span>
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
+                Email Address <span className="text-[#94A3B8] font-normal">(Optional for booking receipts)</span>
               </label>
+
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#64748B]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#94A3B8]">
                   <Mail className="w-4 h-4" />
                 </div>
+
                 <input
                   id="field-email"
                   type="email"
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#1A243A] border border-[#283548] rounded-xl text-white placeholder-[#64748B] text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#10192E]/75 border border-white/20 rounded-xl text-white placeholder-[#94A3B8] text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] transition-colors"
                 />
               </div>
             </div>
@@ -254,52 +286,59 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
           </div>
         </div>
 
-
-        {/* Section 2: Vehicle Information */}
+        {/* Section 2: Bike Information */}
         <div>
-          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-[#283548]">
-            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/10 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
+          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-white/20">
+            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/15 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
               2
             </div>
+
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Bike className="w-5 h-5 text-[#F59E0B]" /> Bike Information
+              <Bike className="w-5 h-5 text-[#F59E0B]" />
+              Bike Information
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            
-            {/* Bike Registration Number */}
+
+            {/* Bike Number */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
                 Bike Number <span className="text-[#F59E0B]">*</span>
               </label>
+
               <input
                 id="field-bike-number"
                 type="text"
                 placeholder="e.g. MH 12 AB 1234"
                 value={bikeNumber}
                 onChange={(e) => setBikeNumber(e.target.value.toUpperCase())}
-                className={`w-full px-3.5 py-2.5 bg-[#1A243A] border ${
-                  errors.bikeNumber ? 'border-[#EF4444]' : 'border-[#283548] focus:border-[#F59E0B]'
-                } rounded-xl text-white placeholder-[#64748B] text-sm font-mono uppercase focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
+                className={`w-full px-3.5 py-2.5 bg-[#10192E]/75 border ${
+                  errors.bikeNumber
+                    ? 'border-[#EF4444]'
+                    : 'border-white/20 focus:border-[#F59E0B]'
+                } rounded-xl text-white placeholder-[#94A3B8] text-sm font-mono uppercase focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
               />
+
               {errors.bikeNumber && (
                 <p className="mt-1 text-xs text-[#EF4444] flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.bikeNumber}
+                  <AlertCircle className="w-3 h-3" />
+                  {errors.bikeNumber}
                 </p>
               )}
             </div>
 
             {/* Bike Brand */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
                 Bike Brand <span className="text-[#F59E0B]">*</span>
               </label>
+
               <select
                 id="field-bike-brand"
                 value={bikeBrand}
                 onChange={(e) => handleBrandChange(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#1A243A] border border-[#283548] rounded-xl text-white text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] transition-colors"
+                className="w-full px-3.5 py-2.5 bg-[#10192E]/75 border border-white/20 rounded-xl text-white text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] transition-colors"
               >
                 {BIKE_BRANDS.map((brand) => (
                   <option key={brand} value={brand} className="bg-[#10192E] text-white">
@@ -311,9 +350,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
 
             {/* Bike Model */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
                 Bike Model <span className="text-[#F59E0B]">*</span>
               </label>
+
               <input
                 id="field-bike-model"
                 type="text"
@@ -321,18 +361,23 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
                 placeholder="e.g. Classic 350 / Activa"
                 value={bikeModel}
                 onChange={(e) => setBikeModel(e.target.value)}
-                className={`w-full px-3.5 py-2.5 bg-[#1A243A] border ${
-                  errors.bikeModel ? 'border-[#EF4444]' : 'border-[#283548] focus:border-[#F59E0B]'
-                } rounded-xl text-white placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
+                className={`w-full px-3.5 py-2.5 bg-[#10192E]/75 border ${
+                  errors.bikeModel
+                    ? 'border-[#EF4444]'
+                    : 'border-white/20 focus:border-[#F59E0B]'
+                } rounded-xl text-white placeholder-[#94A3B8] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
               />
+
               <datalist id="bike-models-list">
                 {availableModels.map((m) => (
                   <option key={m} value={m} />
                 ))}
               </datalist>
+
               {errors.bikeModel && (
                 <p className="mt-1 text-xs text-[#EF4444] flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.bikeModel}
+                  <AlertCircle className="w-3 h-3" />
+                  {errors.bikeModel}
                 </p>
               )}
             </div>
@@ -340,36 +385,39 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
           </div>
         </div>
 
-
-        {/* Section 3: Service & Schedule Selection */}
+        {/* Section 3: Service & Schedule */}
         <div>
-          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-[#283548]">
-            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/10 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
+          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-white/20">
+            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/15 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
               3
             </div>
+
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Wrench className="w-5 h-5 text-[#F59E0B]" /> Service Type & Schedule
+              <Wrench className="w-5 h-5 text-[#F59E0B]" />
+              Service Type & Schedule
             </h2>
           </div>
 
           <div className="space-y-5">
-            
-            {/* Service Type Selection */}
+
+            {/* Service Selection */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-2">
+              <label className="block text-xs font-semibold text-white/80 mb-2">
                 Service Package / Required Service <span className="text-[#F59E0B]">*</span>
               </label>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {SERVICES_CATALOG.map((item) => {
                   const isSelected = serviceType === item.name;
+
                   return (
                     <div
                       key={item.id}
                       onClick={() => setServiceType(item.name)}
                       className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                        isSelected 
-                          ? 'bg-[#1A243A] border-[#F59E0B] shadow-lg shadow-[#F59E0B]/10 ring-1 ring-[#F59E0B]' 
-                          : 'bg-[#10192E] border-[#283548] hover:border-[#F59E0B]/50'
+                        isSelected
+                          ? 'bg-[#1A243A]/75 border-[#F59E0B] shadow-lg shadow-[#F59E0B]/10 ring-1 ring-[#F59E0B]'
+                          : 'bg-[#10192E]/45 border-white/20 hover:border-[#F59E0B]/50'
                       }`}
                     >
                       <div className="flex items-start justify-between">
@@ -381,53 +429,66 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
                             onChange={() => setServiceType(item.name)}
                             className="accent-[#F59E0B]"
                           />
-                          <span className="font-bold text-sm text-white">{item.name}</span>
+
+                          <span className="font-bold text-sm text-white">
+                            {item.name}
+                          </span>
                         </div>
+
                         {item.badge && (
                           <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/30">
                             {item.badge}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 text-xs text-[#94A3B8] line-clamp-2">{item.description}</p>
+
+                      <p className="mt-1.5 text-xs text-white/75 line-clamp-2">
+                        {item.description}
+                      </p>
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* Pickup Required (Yes/No) */}
-            <div className="bg-[#10192E] p-4 rounded-xl border border-[#283548] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            {/* Pickup Required */}
+            <div className="bg-[#10192E]/45 backdrop-blur-sm p-4 rounded-xl border border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 text-[#F59E0B]">
                   <Truck className="w-5 h-5" />
                 </div>
+
                 <div>
-                  <h4 className="text-sm font-bold text-white">Require Vehicle Pickup & Drop Service?</h4>
-                  <p className="text-xs text-[#94A3B8]">Our mechanics will pick up your bike directly from your address</p>
+                  <h4 className="text-sm font-bold text-white">
+                    Require Vehicle Pickup & Drop Service?
+                  </h4>
+                  <p className="text-xs text-white/70">
+                    Our mechanics will pick up your bike directly from your address
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 bg-[#1A243A] p-1 rounded-xl border border-[#283548]">
+              <div className="flex items-center gap-2 bg-[#1A243A]/80 p-1 rounded-xl border border-white/20">
                 <button
                   type="button"
                   id="toggle-pickup-yes"
                   onClick={() => setPickupRequired(true)}
                   className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    pickupRequired 
-                      ? 'bg-[#F59E0B] hover:bg-[#D97706] text-slate-950 shadow-md' 
+                    pickupRequired
+                      ? 'bg-[#F59E0B] hover:bg-[#D97706] text-slate-950 shadow-md'
                       : 'text-[#94A3B8] hover:text-white'
                   }`}
                 >
                   Yes (Pickup)
                 </button>
+
                 <button
                   type="button"
                   id="toggle-pickup-no"
                   onClick={() => setPickupRequired(false)}
                   className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    !pickupRequired 
-                      ? 'bg-[#283548] text-white shadow-md' 
+                    !pickupRequired
+                      ? 'bg-[#283548] text-white shadow-md'
                       : 'text-[#94A3B8] hover:text-white'
                   }`}
                 >
@@ -438,41 +499,45 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
 
             {/* Preferred Date & Time */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              
+
               {/* Date */}
               <div>
-                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                <label className="block text-xs font-semibold text-white/80 mb-1.5">
                   Preferred Service Date <span className="text-[#F59E0B]">*</span>
                 </label>
+
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#64748B]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#94A3B8]">
                     <Calendar className="w-4 h-4" />
                   </div>
+
                   <input
                     id="field-preferred-date"
                     type="date"
                     min={new Date().toISOString().split('T')[0]}
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#1A243A] border border-[#283548] rounded-xl text-white text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[#10192E]/75 border border-white/20 rounded-xl text-white text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B]"
                   />
                 </div>
               </div>
 
               {/* Time Slot */}
               <div>
-                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                <label className="block text-xs font-semibold text-white/80 mb-1.5">
                   Preferred Time Slot <span className="text-[#F59E0B]">*</span>
                 </label>
+
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#64748B]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#94A3B8]">
                     <Clock className="w-4 h-4" />
                   </div>
+
                   <select
                     id="field-preferred-time"
                     value={preferredTime}
                     onChange={(e) => setPreferredTime(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#1A243A] border border-[#283548] rounded-xl text-white text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[#10192E]/75 border border-white/20 rounded-xl text-white text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B]"
                   >
                     <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
                     <option value="11:00 AM - 01:00 PM">11:00 AM - 01:00 PM</option>
@@ -484,54 +549,61 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
               </div>
 
             </div>
-
           </div>
         </div>
 
-
-        {/* Section 4: Address, Problem Description & GPS */}
+        {/* Section 4: Location & Issue Details */}
         <div>
-          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-[#283548]">
-            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/10 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
+          <div className="flex items-center gap-2 pb-3 mb-6 border-b border-white/20">
+            <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/15 text-[#F59E0B] flex items-center justify-center font-bold text-sm">
               4
             </div>
+
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#F59E0B]" /> Location & Issue Details
+              <MapPin className="w-5 h-5 text-[#F59E0B]" />
+              Location & Issue Details
             </h2>
           </div>
 
           <div className="space-y-5">
-            
+
             {/* Address */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
                 Full Address / Pickup Landmark <span className="text-[#F59E0B]">*</span>
               </label>
+
               <textarea
                 id="field-address"
                 rows={3}
                 placeholder="Enter complete building name, flat number, street, area, landmark..."
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className={`w-full p-3 bg-[#1A243A] border ${
-                  errors.address ? 'border-[#EF4444]' : 'border-[#283548] focus:border-[#F59E0B]'
-                } rounded-xl text-white placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
+                className={`w-full p-3 bg-[#10192E]/75 border ${
+                  errors.address
+                    ? 'border-[#EF4444]'
+                    : 'border-white/20 focus:border-[#F59E0B]'
+                } rounded-xl text-white placeholder-[#94A3B8] text-sm focus:outline-none focus:ring-1 focus:ring-[#F59E0B] transition-colors`}
               />
+
               {errors.address && (
                 <p className="mt-1 text-xs text-[#EF4444] flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.address}
+                  <AlertCircle className="w-3 h-3" />
+                  {errors.address}
                 </p>
               )}
             </div>
 
-            {/* GPS Location Module */}
-            <div className="p-4 bg-[#10192E] border border-[#283548] rounded-xl space-y-3">
+            {/* GPS Location */}
+            <div className="p-4 bg-[#10192E]/40 backdrop-blur-sm border border-white/20 rounded-xl space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Navigation className="w-4 h-4 text-[#F59E0B]" /> Current GPS Location
+                    <Navigation className="w-4 h-4 text-[#F59E0B]" />
+                    Current GPS Location
                   </h4>
-                  <p className="text-xs text-[#94A3B8]">
+
+                  <p className="text-xs text-white/70">
                     Fetch live GPS coordinates to help our pickup driver locate your bike faster
                   </p>
                 </div>
@@ -557,14 +629,23 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
                 </button>
               </div>
 
-              {/* GPS Status Box */}
+              {/* GPS Status */}
               {location && (
                 <div className="p-3 bg-[#10B981]/10 border border-[#10B981]/30 rounded-lg flex items-center justify-between flex-wrap gap-2 text-xs">
                   <div className="flex items-center gap-2 text-[#10B981] font-semibold">
-                    <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
-                    <span>GPS Captured: {location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}</span>
-                    {location.accuracy && <span className="text-[#10B981]/80 text-[11px]">(±{location.accuracy}m)</span>}
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+
+                    <span>
+                      GPS Captured: {location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}
+                    </span>
+
+                    {location.accuracy && (
+                      <span className="text-[#10B981]/80 text-[11px]">
+                        (±{location.accuracy}m)
+                      </span>
+                    )}
                   </div>
+
                   <a
                     href={location.googleMapsUrl}
                     target="_blank"
@@ -587,30 +668,38 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
 
             {/* Problem Description */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
                 Problem Description / Special Instructions
               </label>
+
               <textarea
                 id="field-problem-description"
                 rows={3}
                 placeholder="Describe any engine sounds, brake issues, starting troubles, or parts needing replacement..."
                 value={problemDescription}
                 onChange={(e) => setProblemDescription(e.target.value)}
-                className="w-full p-3 bg-[#1A243A] border border-[#283548] rounded-xl text-white placeholder-[#64748B] text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] transition-colors"
+                className="w-full p-3 bg-[#10192E]/75 border border-white/20 rounded-xl text-white placeholder-[#94A3B8] text-sm focus:outline-none focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] transition-colors"
               />
             </div>
 
             {/* Bike Photo Upload */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                Upload Bike Photo <span className="text-[#64748B] font-normal">(Helpful for damage inspection)</span>
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
+                Upload Bike Photo <span className="text-[#94A3B8] font-normal">(Helpful for damage inspection)</span>
               </label>
-              
+
               <div className="flex flex-col sm:flex-row items-center gap-4">
-                <label className="w-full sm:w-auto flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-[#283548] hover:border-[#F59E0B] bg-[#10192E] hover:bg-[#1A243A] rounded-xl cursor-pointer transition-all">
+                <label className="w-full sm:w-auto flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-white/25 hover:border-[#F59E0B] bg-[#10192E]/40 hover:bg-[#10192E]/65 rounded-xl cursor-pointer transition-all">
                   <Camera className="w-6 h-6 text-[#F59E0B] mb-1.5" />
-                  <span className="text-xs font-bold text-[#94A3B8]">Click or Drag photo here</span>
-                  <span className="text-[10px] text-[#64748B] mt-0.5">JPG, PNG, WEBP up to 5MB</span>
+
+                  <span className="text-xs font-bold text-white/80">
+                    Click or Drag photo here
+                  </span>
+
+                  <span className="text-[10px] text-[#94A3B8] mt-0.5">
+                    JPG, PNG, WEBP up to 5MB
+                  </span>
+
                   <input
                     id="field-bike-photo"
                     type="file"
@@ -627,6 +716,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
                       alt="Bike preview"
                       className="w-full h-full object-cover"
                     />
+
                     <button
                       type="button"
                       onClick={() => setBikePhotoUrl(undefined)}
@@ -642,8 +732,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
           </div>
         </div>
 
-        {/* Submit CTA Section */}
-        <div className="pt-4 border-t border-[#283548]">
+        {/* Submit Button */}
+        <div className="pt-4 border-t border-white/20">
           <button
             id="btn-book-service-submit"
             type="submit"
@@ -662,7 +752,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({ onBookingSubmit }) => 
               </>
             )}
           </button>
-          <p className="mt-2.5 text-center text-xs text-[#94A3B8] flex items-center justify-center gap-1.5">
+
+          <p className="mt-2.5 text-center text-xs text-white/75 flex items-center justify-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
             Your booking will be saved instantly and formatted for WhatsApp shop notification.
           </p>

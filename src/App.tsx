@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { BookingForm } from './components/BookingForm';
@@ -24,7 +25,7 @@ export default function App() {
   }, []);
 
   // Handle new booking submission from customer
-  const handleBookingSubmit = (
+  const handleBookingSubmit = async (
     bookingData: Omit<Booking, 'id' | 'createdAt' | 'updatedAt' | 'status'>
   ) => {
     const newId = storage.generateBookingId();
@@ -38,76 +39,129 @@ export default function App() {
       status: 'Pending',
     };
 
+    // Forward booking to Prem Auto Billing Software Public API
+    try {
+      const apiUrl = (import.meta as any).env?.VITE_BILLING_API_URL || 'http://localhost:3000/api/bookings/public';
+      await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: newId,
+          id: newId,
+          customerName: bookingData.customerName,
+          mobile: bookingData.mobileNumber,
+          mobileNumber: bookingData.mobileNumber,
+          email: bookingData.email,
+          bikeNumber: bookingData.bikeNumber,
+          bikeBrand: bookingData.bikeBrand,
+          bikeModel: bookingData.bikeModel,
+          serviceType: bookingData.serviceType,
+          pickupRequired: bookingData.pickupRequired,
+          preferredDate: bookingData.preferredDate,
+          preferredTime: bookingData.preferredTime,
+          address: bookingData.address,
+          problemDescription: bookingData.problemDescription,
+          bikePhotoUrl: bookingData.bikePhotoUrl,
+          location: bookingData.location,
+        }),
+      });
+    } catch (err) {
+      console.warn('Could not sync booking to Billing Software backend:', err);
+    }
+
     const saved = storage.saveBooking(newBooking);
     setSuccessBooking(saved);
   };
 
   return (
-    <div className="min-h-screen bg-[#080D1E] text-white font-sans flex flex-col selection:bg-[#F59E0B] selection:text-slate-950">
-      
-      {/* Top Navigation Header */}
-      <Header settings={settings} />
+    <div className="relative isolate min-h-screen text-white font-sans flex flex-col selection:bg-[#F59E0B] selection:text-slate-950">
 
-      {/* Main View Area */}
-      <main className="flex-1">
-        <BookingForm onBookingSubmit={handleBookingSubmit} />
-      </main>
-
-      {/* Booking Success Modal */}
-      {successBooking && (
-        <BookingSuccessModal
-          booking={successBooking}
-          settings={settings}
-          onClose={() => setSuccessBooking(null)}
+      {/* Background Video */}
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="fixed inset-0 w-full h-full object-cover z-0 pointer-events-none"
+      >
+        <source
+          src={`${import.meta.env.BASE_URL}video/background.mp4`}
+          type="video/mp4"
         />
-      )}
+      </video>
 
-      {/* Footer */}
-      <footer className="bg-[#0F172A] border-t border-[#283548] mt-12 py-10 text-xs text-[#94A3B8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-[#283548]">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#F59E0B] flex items-center justify-center font-bold">
-                <Wrench className="w-5 h-5" />
+      {/* Dark Overlay */}
+      <div className="fixed inset-0 bg-[#080D1E]/65 z-[1] pointer-events-none"></div>
+
+      {/* Main Website Content */}
+      <div className="relative z-10 flex flex-col flex-1">
+
+        {/* Top Navigation Header */}
+        <Header settings={settings} />
+
+        {/* Main View Area */}
+        <main className="flex-1">
+          <BookingForm onBookingSubmit={handleBookingSubmit} />
+        </main>
+
+        {/* Booking Success Modal */}
+        {successBooking && (
+          <BookingSuccessModal
+            booking={successBooking}
+            settings={settings}
+            onClose={() => setSuccessBooking(null)}
+          />
+        )}
+
+        {/* Footer */}
+        <footer className="bg-[#0F172A] border-t border-[#283548] mt-12 py-10 text-xs text-[#94A3B8]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-[#283548]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#F59E0B] flex items-center justify-center font-bold">
+                  <Wrench className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-white">
+                    {settings.shopName}
+                  </h3>
+                  <p className="text-[#94A3B8] text-xs">
+                    {settings.workingHours}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-extrabold text-base text-white">
-                  {settings.shopName}
-                </h3>
-                <p className="text-[#94A3B8] text-xs">
-                  {settings.workingHours}
-                </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-4 text-[#94A3B8]">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <span className="max-w-xs truncate">{settings.shopAddress}</span>
+                </div>
+                <div className="flex items-center gap-1.5 font-mono text-[#F59E0B]">
+                  <PhoneCall className="w-3.5 h-3.5" />
+                  <span>+{settings.ownerPhone}</span>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-4 text-[#94A3B8]">
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#F59E0B]" />
-                <span className="max-w-xs truncate">{settings.shopAddress}</span>
-              </div>
-              <div className="flex items-center gap-1.5 font-mono text-[#F59E0B]">
-                <PhoneCall className="w-3.5 h-3.5" />
-                <span>+{settings.ownerPhone}</span>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[#64748B]">
+              <p>
+                © {new Date().getFullYear()} {settings.shopName}. Premium Two-Wheeler Maintenance & Diagnostics.
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded bg-[#10192E] border border-[#283548] text-[10px] text-[#94A3B8]">
+                  Prem Auto Theme (#F59E0B)
+                </span>
+                <span className="px-2 py-0.5 rounded bg-[#10192E] border border-[#283548] text-[10px] text-[#94A3B8]">
+                  WhatsApp API Integration
+                </span>
               </div>
             </div>
+
           </div>
+        </footer>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[#64748B]">
-            <p>© {new Date().getFullYear()} {settings.shopName}. Premium Two-Wheeler Maintenance & Diagnostics.</p>
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-[#10192E] border border-[#283548] text-[10px] text-[#94A3B8]">
-                Prem Auto Theme (#F59E0B)
-              </span>
-              <span className="px-2 py-0.5 rounded bg-[#10192E] border border-[#283548] text-[10px] text-[#94A3B8]">
-                WhatsApp API Integration
-              </span>
-            </div>
-          </div>
-
-        </div>
-      </footer>
-
+      </div>
     </div>
   );
 }
